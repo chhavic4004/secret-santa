@@ -1,0 +1,10 @@
+export { authService } from "@/lib/services/mock/auth";
+export { groupService } from "@/lib/services/mock/groups";
+export { wishlistService } from "@/lib/services/mock/wishlist";
+export { exclusionService } from "@/lib/services/mock/exclusions";
+export { drawService } from "@/lib/services/mock/draw";
+export { matchService } from "@/lib/services/mock/match";
+export { hintChatService } from "@/lib/services/mock/hints";
+export { giftStatusService, GIFT_STATUSES } from "@/lib/services/mock/gifts";
+export { shippingService } from "@/lib/services/mock/shipping";
+export { notificationService } from "@/lib/services/mock/notifications";

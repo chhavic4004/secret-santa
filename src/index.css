@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 37 62% 96%;
+    --foreground: 349 23% 14%;
+    --card: 36 60% 99%;
+    --card-foreground: 349 23% 14%;
+    --popover: 36 60% 99%;
+    --popover-foreground: 349 23% 14%;
+    --primary: 353 100% 39%;
+    --primary-foreground: 36 60% 99%;
+    --secondary: 350 69% 95%;
+    --secondary-foreground: 349 23% 14%;
+    --muted: 350 40% 94%;
+    --muted-foreground: 352 9% 44%;
+    --accent: 350 100% 87%;
+    --accent-foreground: 349 23% 14%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 36 60% 99%;
+    --border: 350 45% 90%;
+    --input: 350 45% 89%;
+    --ring: 353 100% 39%;
+    --chart-1: 353 100% 39%;
+    --chart-2: 350 69% 76%;
+    --chart-3: 160 44% 27%;
+    --chart-4: 37 52% 54%;
+    --chart-5: 349 23% 14%;
+    --radius: 1.35rem;
+    --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 36 60% 99%;
+    --sidebar-foreground: 349 23% 14%;
+    --sidebar-primary: 353 100% 39%;
+    --sidebar-primary-foreground: 36 60% 99%;
+    --sidebar-accent: 350 69% 95%;
+    --sidebar-accent-foreground: 349 23% 14%;
+    --sidebar-border: 350 45% 90%;
+    --sidebar-ring: 353 100% 39%;
+  }
+
+  .dark {
+    --background: 349 23% 10%;
+    --foreground: 36 60% 97%;
+    --card: 349 20% 13%;
+    --card-foreground: 36 60% 97%;
+    --popover: 349 20% 13%;
+    --popover-foreground: 36 60% 97%;
+    --primary: 353 90% 52%;
+    --primary-foreground: 36 60% 99%;
+    --secondary: 349 18% 20%;
+    --secondary-foreground: 36 60% 97%;
+    --muted: 349 18% 20%;
+    --muted-foreground: 350 12% 70%;
+    --accent: 349 24% 24%;
+    --accent-foreground: 36 60% 97%;
+    --destructive: 0 62% 44%;
+    --destructive-foreground: 36 60% 99%;
+    --border: 349 18% 22%;
+    --input: 349 18% 22%;
+    --ring: 353 90% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "ss01" on;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background: #f7d9de;
+    color: #2b1b1e;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-[28px] border border-brand-blush/70 bg-brand-white shadow-soft;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-full border border-brand-blush bg-brand-white px-4 text-[15px] text-brand-ink placeholder:text-brand-muted/70 focus:border-brand-red focus:outline-none focus:ring-4 focus:ring-brand-red/10;
+  }
+
+  .field-area {
+    @apply w-full rounded-3xl border border-brand-blush bg-brand-white px-4 py-3 text-[15px] text-brand-ink placeholder:text-brand-muted/70 focus:border-brand-red focus:outline-none focus:ring-4 focus:ring-brand-red/10;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-red;
+  }
+
+  .link-quiet {
+    @apply text-brand-muted underline-offset-4 transition-colors hover:text-brand-red hover:underline;
+  }
+}
+
+@layer utilities {
+  .grain {
+    background-image: radial-gradient(rgba(43, 27, 30, 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .arch {
+    border-radius: 999px 999px 28px 28px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(18px, 110vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes float-soft {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
