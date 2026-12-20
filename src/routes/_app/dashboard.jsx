@@ -4,10 +4,9 @@ import GroupCard from "@/components/santa/GroupCard";
 import NotificationStrip from "@/components/santa/NotificationStrip";
 import EmptyState from "@/components/santa/EmptyState";
 import Snowfall from "@/components/santa/Snowfall";
-import { useAuth } from "@/lib/AuthContext";
 import { useActiveGroup, useCurrentUser } from "@/lib/demo/useDemo";
 import { useService } from "@/lib/demo/useService";
-import { DATA_MODE, groupService } from "@/lib/services";
+import { groupService } from "@/lib/services";
 import { daysUntil, formatEventDate } from "@/lib/demo/format";
 import {
   ArrowRight,
@@ -34,9 +33,7 @@ function greeting() {
 }
 
 function DashboardPage() {
-  const { user: authUser } = useAuth();
-  const demoUser = useCurrentUser();
-  const user = DATA_MODE === "mock" ? demoUser || authUser : authUser;
+  const user = useCurrentUser();
   const activeGroup = useActiveGroup();
   const { data: groups, loading } = useService(() => groupService.listMine());
   const nextGroup = (groups || []).slice().sort((a, b) => (a.eventDate || "").localeCompare(b.eventDate || ""))[0];

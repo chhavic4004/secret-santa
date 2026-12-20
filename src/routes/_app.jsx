@@ -1,7 +1,9 @@
 
-import { createFileRoute, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
 import AppShell from "@/components/santa/AppShell";
 import { useAuth } from "@/lib/AuthContext";
+import { DATA_MODE } from "@/lib/services";
+import { useDemoState } from "@/lib/demo/useDemo";
 
 export const Route = createFileRoute("/_app")({
   ssr: false,
@@ -9,28 +11,32 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
-  const { isAuthenticated, isLoadingAuth, isLoggingOut } = useAuth();
-  const { pathname } = useLocation();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const demoState = useDemoState();
 
-  if (isLoggingOut) {
+  const isSignedIn =
+    DATA_MODE === "api"
+      ? isAuthenticated
+      : Boolean(demoState.sessionUserId);
+
+  if (isLoadingAuth && DATA_MODE === "api") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-brand-cream">
-        <p className="text-sm text-brand-muted">Signing you out...</p>
+        <div className="text-sm font-medium text-brand-muted">
+          Checking your session...
+        </div>
       </div>
     );
   }
 
-  if (isLoadingAuth) {
+  if (!isSignedIn) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-brand-cream">
-        <p className="text-sm text-brand-muted">Checking your session...</p>
-      </div>
+      <Navigate
+        to="/login"
+        search={{ next: "/dashboard" }}
+        replace
+      />
     );
-  }
-
-  if (!isAuthenticated) {
-    const next = pathname && !pathname.startsWith("/login") ? pathname : "/dashboard";
-    return <Navigate to="/login" search={{ next }} replace />;
   }
 
   return (

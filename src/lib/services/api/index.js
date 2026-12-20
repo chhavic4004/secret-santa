@@ -15,22 +15,16 @@
  * by the caller's Cognito sub.
  */
 
-import { fetchAuthSession } from "aws-amplify/auth";
-import "@/lib/cognito";
-
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+const TOKEN_KEY = "sss.cognito.idToken";
 
-async function token() {
-  try {
-    const session = await fetchAuthSession();
-    return session.tokens?.idToken?.toString() ?? null;
-  } catch {
-    return null;
-  }
+function token() {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage.getItem(TOKEN_KEY);
 }
 
 async function request(path, { method = "GET", body } = {}) {
-  const idToken = await token();
+  const idToken = token();
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: {

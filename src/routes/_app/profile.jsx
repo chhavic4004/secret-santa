@@ -4,10 +4,9 @@ import PageHeader from "@/components/santa/PageHeader";
 import MemberAvatar from "@/components/santa/MemberAvatar";
 import Snowfall from "@/components/santa/Snowfall";
 import { Switch } from "@/components/ui/switch";
-import { useAuth } from "@/lib/AuthContext";
 import { useCurrentUser, useDemoState } from "@/lib/demo/useDemo";
 import { useService } from "@/lib/demo/useService";
-import { authService, DATA_MODE, shippingService } from "@/lib/services";
+import { authService, shippingService } from "@/lib/services";
 import { resetDemo } from "@/lib/demo/store";
 import { EyeOff, Loader2, Lock, LogOut, MapPin, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -18,10 +17,7 @@ export const Route = createFileRoute("/_app/profile")({
 });
 
 function ProfilePage() {
-  const { user: authUser, logout } = useAuth();
-  const demoUser = useCurrentUser();
-  const isMockMode = DATA_MODE === "mock";
-  const user = isMockMode ? demoUser || authUser : authUser;
+  const user = useCurrentUser();
   const state = useDemoState();
   const navigate = useNavigate();
   const { data: shipping } = useService(() => shippingService.getMine());
@@ -159,69 +155,59 @@ function ProfilePage() {
               </ul>
             </div>
 
-            {isMockMode && (
-              <div className="surface px-5 py-4">
-                <p className="text-[12px] font-semibold text-brand-ink">Demo accounts</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-brand-muted">
-                  Switch instantly to test private matches, exclusions and dropout repair.
-                </p>
-                <div className="mt-3 space-y-1">
-                  {state.users.map((account) => (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={async () => {
-                        await authService.signIn(account.id);
-                        toast.success(`Now signed in as ${account.name}`);
-                        navigate({ to: "/dashboard" });
-                      }}
-                      className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-brand-blushSoft/60 ${
-                        account.id === demoUser?.id ? "bg-brand-blushSoft/60" : ""
-                      }`}
-                    >
-                      <MemberAvatar name={account.name} accent={account.accent} size="xs" />
-                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-brand-ink">
-                        {account.name}
-                      </span>
-                      {account.id === demoUser?.id && <span className="text-[10px] text-brand-red">current</span>}
-                    </button>
-                  ))}
-                </div>
+            <div className="surface px-5 py-4">
+              <p className="text-[12px] font-semibold text-brand-ink">Demo accounts</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-brand-muted">
+                Switch instantly to test private matches, exclusions and dropout repair.
+              </p>
+              <div className="mt-3 space-y-1">
+                {state.users.map((account) => (
+                  <button
+                    key={account.id}
+                    type="button"
+                    onClick={async () => {
+                      await authService.signIn(account.id);
+                      toast.success(`Now signed in as ${account.name}`);
+                      navigate({ to: "/dashboard" });
+                    }}
+                    className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-brand-blushSoft/60 ${
+                      account.id === user?.id ? "bg-brand-blushSoft/60" : ""
+                    }`}
+                  >
+                    <MemberAvatar name={account.name} accent={account.accent} size="xs" />
+                    <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-brand-ink">
+                      {account.name}
+                    </span>
+                    {account.id === user?.id && <span className="text-[10px] text-brand-red">current</span>}
+                  </button>
+                ))}
               </div>
-            )}
+            </div>
 
             <div className="rounded-[26px] border border-dashed border-brand-blush bg-brand-white/60 px-5 py-4">
-              <p className="text-[12px] font-semibold text-brand-ink">{isMockMode ? "Demo controls" : "Account"}</p>
+              <p className="text-[12px] font-semibold text-brand-ink">Demo controls</p>
               <div className="mt-2.5 space-y-2">
                 <button
                   type="button"
                   onClick={async () => {
-                    try {
-                      if (isMockMode) {
-                        await authService.signOut();
-                      }
-                      await logout();
-                    } catch (err) {
-                      toast.error(err?.message || "Unable to sign out.");
-                    }
+                    await authService.signOut();
+                    navigate({ to: "/login" });
                   }}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-brand-blush bg-brand-white px-4 py-2 text-[11.5px] font-medium text-brand-ink"
                 >
                   <LogOut className="h-3.5 w-3.5" /> Sign out
                 </button>
-                {isMockMode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetDemo();
-                      toast.success("Demo data reset");
-                      navigate({ to: "/login" });
-                    }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-brand-blush bg-brand-white px-4 py-2 text-[11.5px] font-medium text-brand-muted"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" /> Reset demo data
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDemo();
+                    toast.success("Demo data reset");
+                    navigate({ to: "/login" });
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-brand-blush bg-brand-white px-4 py-2 text-[11.5px] font-medium text-brand-muted"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Reset demo data
+                </button>
               </div>
             </div>
           </div>

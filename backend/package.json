@@ -1,0 +1,18 @@
+
+{
+  "name": "secret-santa-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "build": "esbuild src/index.js --bundle --packages=external --platform=node --target=node26 --format=esm --outfile=dist/index.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/lib-dynamodb": "^3.900.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
