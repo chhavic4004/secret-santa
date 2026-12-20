@@ -11,6 +11,8 @@ import {
   signOut,
 } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
+import { DATA_MODE } from "@/lib/services";
+import { clearMockSession, syncCognitoUser } from "@/lib/services/mock/auth";
 
 export const POST_LOGIN_REDIRECT_KEY = "ss_post_login_redirect";
 const SESSION_TIMEOUT_MS = 8000;
@@ -52,7 +54,7 @@ async function resolveSessionUser() {
     (email ? email.split("@")[0] : "") ||
     current.username;
 
-  return {
+  const user = {
     id: current.userId,
     sub: current.userId,
     username: current.username,
@@ -60,6 +62,12 @@ async function resolveSessionUser() {
     name,
     phone: typeof payload.phone_number === "string" ? payload.phone_number : "",
   };
+
+  if (DATA_MODE === "mock") {
+    syncCognitoUser(user);
+  }
+
+  return user;
 }
 
 export const authQuery = queryOptions({
@@ -165,6 +173,9 @@ export function AuthProvider({ children }) {
           if (typeof window !== "undefined") {
             window.sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
           }
+          if (DATA_MODE === "mock") {
+            clearMockSession();
+          }
           queryClient.setQueryData(authQuery.queryKey, {
             user: null,
             error: null,
@@ -210,6 +221,9 @@ export function AuthProvider({ children }) {
         } catch (err) {
           console.warn("Amplify signOut reported an error:", err?.message || err);
         } finally {
+          if (DATA_MODE === "mock") {
+            clearMockSession();
+          }
           queryClient.setQueryData(authQuery.queryKey, {
             user: null,
             error: null,

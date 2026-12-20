@@ -2,6 +2,63 @@ import { getState, makeId, update } from "@/lib/demo/store";
 import { DEMO_ACCOUNTS } from "@/lib/demo/seed";
 
 /**
+ * Ensures the currently authenticated Cognito user exists in the local mock
+ * store and owns the active mock session while the app runs in mock mode.
+ * Preserves any profile/shipping fields the user already saved locally.
+ */
+export function syncCognitoUser(authUser) {
+  if (!authUser?.id) return null;
+  const cleanEmail = String(authUser.email || "").trim().toLowerCase();
+  const displayName =
+    String(authUser.name || "").trim() ||
+    (cleanEmail ? cleanEmail.split("@")[0] : "") ||
+    "Member";
+
+  update((state) => {
+    const existing = state.users.find((entry) => entry.id === authUser.id);
+    const nextUsers = existing
+      ? state.users.map((entry) =>
+          entry.id === authUser.id
+            ? {
+                ...entry,
+                email: cleanEmail || entry.email,
+                name: entry.name || displayName,
+                isCognito: true,
+              }
+            : entry,
+        )
+      : [
+          ...state.users,
+          {
+            id: authUser.id,
+            name: displayName,
+            email: cleanEmail,
+            city: "",
+            address: "",
+            shareAddress: false,
+            accent: DEMO_ACCOUNTS[state.users.length % DEMO_ACCOUNTS.length].accent,
+            isCognito: true,
+          },
+        ];
+
+    const mine = state.groups.filter((group) => group.memberIds.includes(authUser.id));
+    return {
+      users: nextUsers,
+      sessionUserId: authUser.id,
+      activeGroupId: mine.some((group) => group.id === state.activeGroupId)
+        ? state.activeGroupId
+        : mine[0]?.id || null,
+    };
+  });
+
+  return getState().users.find((entry) => entry.id === authUser.id) || null;
+}
+
+export function clearMockSession() {
+  update(() => ({ sessionUserId: null }));
+}
+
+/**
  * Mock authService. Mirrors the interface the Cognito-backed API implements:
  * listAccounts / currentUser / signIn / signInWithEmail / signOut / updateProfile.
  * There are no passwords in demo mode; the switcher simply changes the session.

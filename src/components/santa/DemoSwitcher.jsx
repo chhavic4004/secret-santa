@@ -24,7 +24,7 @@ export default function DemoSwitcher() {
 
   const isMockMode = DATA_MODE === "mock";
   const user = isMockMode ? demoUser || authUser : authUser;
-  const badgeLabel = isMockMode ? (demoUser ? "Demo" : "Demo data") : null;
+  const badgeLabel = isMockMode ? (demoUser && !demoUser.isCognito ? "Demo" : "Demo data") : null;
 
   async function switchTo(account) {
     if (account.id === demoUser?.id) return;
